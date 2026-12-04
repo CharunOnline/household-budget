@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>บัญชีครัวเรือน</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts: Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* ซ่อน Scrollbar แต่ยังเลื่อนได้ */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+    <!-- Header & Month Selector -->
+    <header class="bg-emerald-600 text-white pt-6 pb-8 px-5 rounded-b-3xl shadow-md sticky top-0 z-10">
+        <div class="max-w-md mx-auto">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h1 class="text-xl font-bold flex items-center gap-2">
+                        <i data-lucide="wallet" class="w-6 h-6"></i> บัญชีครัวเรือน
+                    </h1>
+                    <p class="text-emerald-100 text-xs mt-0.5" id="connection-status">กำลังเชื่อมต่อฐานข้อมูล...</p>
+                </div>
+                <input type="month" id="month-filter" class="bg-emerald-700 text-white text-sm rounded-xl px-3 py-1.5 border border-emerald-500 focus:outline-none">
+            </div>
+
+            <!-- Balance Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                <p class="text-emerald-100 text-xs">คงเหลือสุทธิ (เดือนที่เลือก)</p>
+                <h2 class="text-3xl font-bold mt-1" id="net-balance">฿0.00</h2>
+                
+                <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/20">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-emerald-400/20 p-2 rounded-xl">
+                            <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-200"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-emerald-100">รายรับรวม</p>
+                            <p class="font-semibold text-sm text-white" id="total-income">฿0.00</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-rose-400/20 p-2 rounded-xl">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-200"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-emerald-100">รายจ่ายรวม</p>
+                            <p class="font-semibold text-sm text-white" id="total-expense">฿0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-md mx-auto px-4 mt-5 space-y-5">
+        
+        <!-- Category Breakdown (Expense) -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+            <h3 class="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-1.5">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i> สัดส่วนรายจ่ายตามหมวดหมู่
+            </h3>
+            <div id="category-summary" class="space-y-2.5 text-xs">
+                <p class="text-slate-400 text-center py-2">ยังไม่มีข้อมูลรายจ่ายในเดือนนี้</p>
+            </div>
+        </section>
+
+        <!-- Transaction List -->
+        <section>
+            <div class="flex justify-between items-center mb-3 px-1">
+                <h3 class="text-sm font-semibold text-slate-700">รายการล่าสุด</h3>
+                <select id="type-filter" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-slate-600 focus:outline-none">
+                    <option value="all">ทั้งหมด</option>
+                    <option value="expense">เฉพาะรายจ่าย</option>
+                    <option value="income">เฉพาะรายรับ</option>
+                </select>
+            </div>
+            
+            <div id="transaction-list" class="space-y-2.5">
+                <!-- รายการจะถูกสร้างด้วย JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Action Button (FAB) -->
+    <button onclick="openModal()" class="fixed bottom-6 right-6 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all z-20">
+        <i data-lucide="plus" class="w-7 h-7"></i>
+    </button>
+
+    <!-- Add Transaction Modal (Bottom Sheet Style) -->
+    <div id="add-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-30 hidden flex items-end sm:items-center justify-center transition-opacity">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-800">บันทึกรายการใหม่</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <form id="transaction-form" class="space-y-4">
+                <!-- Type Switcher -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" id="btn-expense" onclick="setTransactionType('expense')" class="py-2 rounded-lg text-sm font-semibold bg-rose-500 text-white shadow-xs transition">
+                        รายจ่าย (-)
+                    </button>
+                    <button type="button" id="btn-income" onclick="setTransactionType('income')" class="py-2 rounded-lg text-sm font-semibold text-slate-600 transition">
+                        รายรับ (+)
+                    </button>
+                </div>
+                <input type="hidden" id="tx-type" value="expense">
+
+                <!-- Amount -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนเงิน (บาท)</label>
+                    <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="0.00" 
+                        class="w-full text-2xl font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <!-- Category & Date -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">หมวดหมู่</label>
+                        <select id="tx-category" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500">
+                            <!-- Options populated by JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">วันที่</label>
+                        <input type="date" id="tx-date" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Recorded By -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">ผู้บันทึก</label>
+                    <div class="grid grid-cols-3 gap-2" id="recorder-selector">
+                        <button type="button" onclick="selectRecorder('จรูญ')" class="rec-btn py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50">จรูญ</button>
+                        <button type="button" onclick="selectRecorder('ภรรยา')" class="rec-btn py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50">ภรรยา</button>
+                        <button type="button" onclick="selectRecorder('ลูก')" class="rec-btn py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50">ลูก</button>
+                    </div>
+                    <input type="hidden" id="tx-recorder" value="จรูญ">
+                </div>
+
+                <!-- Note -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">รายละเอียดเพิ่มเติม (ไม่บังคับ)</label>
+                    <input type="text" id="tx-note" placeholder="เช่น ซื้อกับข้าวตลาด, เติมน้ำมัน, ค่าปุ๋ย..." 
+                        class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl shadow-md transition flex justify-center items-center gap-2">
+                    <i data-lucide="check" class="w-5 h-5"></i> บันทึกข้อมูล
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ตั้งค่าการเชื่อมต่อ SUPABASE (นำค่าจาก Supabase มาใส่ตรงนี้)
+        // ==========================================
+        const SUPABASE_URL = 'https://odfxeieellydqnuwispu.supabase.co/rest/v1/';
+        const SUPABASE_ANON_KEY = 'sb_publishable_1Hc6JvLigworUMxyqKlwTg_30nIrVxF';
+        
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ==========================================
+        // 2. ข้อมูลตั้งต้นและหมวดหมู่
+        // ==========================================
+        const CATEGORIES = {
+            expense: [
+                'อาหาร / ของกิน',
+                'ของใช้ในบ้าน',
+                'ค่าน้ำ / ค่าไฟ / เน็ต',
+                'น้ำมัน / ชาร์จไฟรถ',
+                'ค่าใช้จ่ายลูก / การศึกษา',
+                'ทำสวน / เกษตร',
+                'สุขภาพ / ยา',
+                'อื่นๆ'
+            ],
+            income: [
+                'เงินเดือน / รายได้ประจำ',
+                'รายได้เสริม / ขายของ',
+                'เงินคืน / ปันผล',
+                'อื่นๆ'
+            ]
+        };
+
+        let allTransactions = [];
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            
+            // ตั้งค่าเดือนปัจจุบันในตัวกรอง
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            document.getElementById('month-filter').value = currentMonth;
+            
+            // ตั้งค่าวันที่ปัจจุบันในฟอร์ม
+            document.getElementById('tx-date').valueAsDate = now;
+            
+            // โหลดชื่อผู้บันทึกล่าสุดจาก LocalStorage
+            const savedRecorder = localStorage.getItem('last_recorder') || 'จรูญ';
+            selectRecorder(savedRecorder);
+            
+            // ตั้งค่าหมวดหมู่เริ่มต้น
+            setTransactionType('expense');
+
+            // Event Listeners
+            document.getElementById('month-filter').addEventListener('change', fetchTransactions);
+            document.getElementById('type-filter').addEventListener('change', renderUI);
+            document.getElementById('transaction-form').addEventListener('submit', handleFormSubmit);
+
+            // ดึงข้อมูลจาก Supabase
+            fetchTransactions();
+        });
+
+        // ==========================================
+        // 3. ฟังก์ชันจัดการฐานข้อมูล (CRUD)
+        // ==========================================
+        async function fetchTransactions() {
+            const statusEl = document.getElementById('connection-status');
+            statusEl.textContent = 'กำลังโหลดข้อมูล...';
+
+            const monthVal = document.getElementById('month-filter').value; // YYYY-MM
+            const [year, month] = monthVal.split('-');
+            const startDate = `${year}-${month}-01`;
+            const endDate = new Date(year, month, 0).toISOString().split('T')[0]; // วันสุดท้ายของเดือน
+
+            const { data, error } = await supabaseClient
+                .from('household_transactions')
+                .select('*')
+                .gte('transaction_date', startDate)
+                .lte('transaction_date', endDate)
+                .order('transaction_date', { ascending: false })
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error fetching:', error);
+                statusEl.textContent = 'เชื่อมต่อผิดพลาด (ตรวจสอบ API Key)';
+                statusEl.classList.add('text-rose-200');
+                return;
+            }
+
+            statusEl.textContent = 'ซิงก์ข้อมูลออนไลน์เรียบร้อย';
+            statusEl.classList.remove('text-rose-200');
+            allTransactions = data || [];
+            renderUI();
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'กำลังบันทึก...';
+
+            const payload = {
+                type: document.getElementById('tx-type').value,
+                amount: parseFloat(document.getElementById('tx-amount').value),
+                category: document.getElementById('tx-category').value,
+                transaction_date: document.getElementById('tx-date').value,
+                recorded_by: document.getElementById('tx-recorder').value,
+                note: document.getElementById('tx-note').value.trim()
+            };
+
+            const { error } = await supabaseClient
+                .from('household_transactions')
+                .insert([payload]);
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i> บันทึกข้อมูล';
+            lucide.createIcons();
+
+            if (error) {
+                alert('เกิดข้อผิดพลาดในการบันทึก: ' + error.message);
+                return;
+            }
+
+            // รีเซ็ตฟอร์มและปิด Modal
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-note').value = '';
+            closeModal();
+            fetchTransactions();
+        }
+
+        async function deleteTransaction(id) {
+            if (!confirm('ต้องการลบรายการนี้ใช่หรือไม่?')) return;
+
+            const { error } = await supabaseClient
+                .from('household_transactions')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                alert('ลบข้อมูลไม่สำเร็จ: ' + error.message);
+                return;
+            }
+            fetchTransactions();
+        }
+
+        // ==========================================
+        // 4. ฟังก์ชันแสดงผล UI
+        // ==========================================
+        function renderUI() {
+            const typeFilter = document.getElementById('type-filter').value;
+            
+            // คำนวณยอดรวมทั้งหมดในเดือน
+            let income = 0;
+            let expense = 0;
+            const categoryTotals = {};
+
+            allTransactions.forEach(tx => {
+                const amt = parseFloat(tx.amount);
+                if (tx.type === 'income') {
+                    income += amt;
+                } else {
+                    expense += amt;
+                    categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + amt;
+                }
+            });
+
+            const net = income - expense;
+            document.getElementById('net-balance').textContent = formatCurrency(net);
+            document.getElementById('total-income').textContent = formatCurrency(income);
+            document.getElementById('total-expense').textContent = formatCurrency(expense);
+
+            // แสดงสัดส่วนหมวดหมู่รายจ่าย
+            renderCategorySummary(categoryTotals, expense);
+
+            // กรองรายการสำหรับแสดงผล
+            const filtered = typeFilter === 'all' 
+                ? allTransactions 
+                : allTransactions.filter(tx => tx.type === typeFilter);
+
+            const listEl = document.getElementById('transaction-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-100">ไม่พบรายการบันทึก</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(tx => {
+                const isIncome = tx.type === 'income';
+                const badgeColor = isIncome ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+                const amountColor = isIncome ? 'text-emerald-600' : 'text-rose-600';
+                const sign = isIncome ? '+' : '-';
+                const dateStr = new Date(tx.transaction_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+
+                return `
+                <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-slate-100 flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl ${badgeColor} flex items-center justify-center font-bold text-xs shrink-0">
+                            ${dateStr}
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-slate-800">${tx.category}</p>
+                            <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                                <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">${tx.recorded_by}</span>
+                                ${tx.note ? `<span class="truncate max-w-[140px]">${tx.note}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm ${amountColor}">${sign}${formatCurrency(tx.amount)}</span>
+                        <button onclick="deleteTransaction('${tx.id}')" class="text-slate-300 hover:text-rose-500 p-1">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderCategorySummary(categoryTotals, totalExpense) {
+            const container = document.getElementById('category-summary');
+            const entries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+
+            if (entries.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-2">ยังไม่มีข้อมูลรายจ่ายในเดือนนี้</p>`;
+                return;
+            }
+
+            container.innerHTML = entries.map(([cat, amt]) => {
+                const percent = Math.round((amt / totalExpense) * 100);
+                return `
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-slate-600 font-medium">${cat}</span>
+                        <span class="text-slate-800 font-semibold">${formatCurrency(amt)} (${percent}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-1.5">
+                        <div class="bg-emerald-500 h-1.5 rounded-full" style="width: ${percent}%"></div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. ฟังก์ชันจัดการ Modal และ Form Controls
+        // ==========================================
+        function openModal() {
+            document.getElementById('add-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('tx-amount').focus(), 100);
+        }
+
+        function closeModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+        }
+
+        function setTransactionType(type) {
+            document.getElementById('tx-type').value = type;
+            const btnExp = document.getElementById('btn-expense');
+            const btnInc = document.getElementById('btn-income');
+
+            if (type === 'expense') {
+                btnExp.className = 'py-2 rounded-lg text-sm font-semibold bg-rose-500 text-white shadow-xs transition';
+                btnInc.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 transition';
+            } else {
+                btnInc.className = 'py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-xs transition';
+                btnExp.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 transition';
+            }
+
+            // อัปเดตตัวเลือกหมวดหมู่
+            const catSelect = document.getElementById('tx-category');
+            catSelect.innerHTML = CATEGORIES[type].map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function selectRecorder(name) {
+            document.getElementById('tx-recorder').value = name;
+            localStorage.setItem('last_recorder', name);
+
+            document.querySelectorAll('.rec-btn').forEach(btn => {
+                if (btn.textContent === name) {
+                    btn.className = 'rec-btn py-2 text-xs font-semibold rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700';
+                } else {
+                    btn.className = 'rec-btn py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-600';
+                }
+            });
+        }
+
+        function formatCurrency(num) {
+            return '฿' + Number(num).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+    </script>
+</body>
+</html>
