@@ -257,7 +257,7 @@
 
             if (error) {
                 console.error('Error fetching:', error);
-                statusEl.textContent = 'เชื่อมต่อผิดพลาด (ตรวจสอบ API Key)';
+                statusEl.textContent = 'ผิดพลาด: ' + error.message;
                 statusEl.classList.add('text-rose-200');
                 return;
             }
