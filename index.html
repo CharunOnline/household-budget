@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="บัญชีครัวเรือน">
-    <meta name="theme-color" content="#f4f7f6">
+    <meta name="theme-color" content="#059669">
     <title>บัญชีครัวเรือน 2027</title>
     
-    <!-- App Icons & Manifest (อยู่ใน GitHub root เดียวกันกับ index.html) -->
+    <!-- App Icons & Manifest -->
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="./budget.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./budget.png">
@@ -27,25 +27,18 @@
     <style>
         body {
             font-family: 'Prompt', sans-serif;
-            background-color: #f4f7f6;
+            background-color: #f3f4f6;
             -webkit-tap-highlight-color: transparent;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
         }
         .num-font { font-variant-numeric: tabular-nums; }
         .bento-shadow {
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
-        }
-        .hero-gradient {
-            background: linear-gradient(135deg, #065f46 0%, #059669 50%, #0d9488 100%);
-        }
-        .bills-gradient {
-            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #0f172a 100%);
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
         }
         .glass-pill {
             background: rgba(255, 255, 255, 0.16);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.22);
         }
         @keyframes slideUp {
@@ -57,114 +50,130 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-    <!-- Top Sticky Bar -->
-    <header class="sticky top-0 z-20 bg-[#f4f7f6]/85 backdrop-blur-xl border-b border-slate-200/60 px-4 py-3">
-        <div class="max-w-md mx-auto flex justify-between items-center">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20">
-                    <i data-lucide="wallet" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h1 class="text-base font-bold text-slate-900 leading-tight">บัญชีครัวเรือน</h1>
-                    <p class="text-[11px] font-medium text-slate-500 flex items-center gap-1" id="connection-status">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> กำลังเชื่อมต่อ...
-                    </p>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-1.5">
-                <button onclick="exportToCSV()" title="ส่งออก Excel (CSV)" class="w-9 h-9 rounded-xl bg-white border border-slate-200/80 text-slate-600 hover:text-emerald-600 flex items-center justify-center transition shadow-xs">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                </button>
-                <input type="month" id="month-filter" class="h-9 bg-white border border-slate-200/80 text-slate-700 text-xs font-semibold rounded-xl px-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 shadow-xs">
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="max-w-md mx-auto px-4 pt-4">
-
-        <!-- ==================== TAB 1: ภาพรวมบัญชี ==================== -->
-        <div id="tab-home" class="space-y-4">
-            <!-- Hero Balance Card -->
-            <section class="hero-gradient rounded-[28px] p-5 text-white shadow-xl shadow-emerald-900/15 relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 w-36 h-36 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="flex justify-between items-start relative z-10">
+    <!-- ==================== VIEW 1: หน้าหลัก (ภาพรวมบัญชี ธีมสีเขียว) ==================== -->
+    <div id="view-home">
+        <!-- Green Header & Balance Card -->
+        <header class="bg-emerald-600 text-white pt-6 pb-7 px-5 rounded-b-[32px] shadow-md sticky top-0 z-10" style="padding-top: calc(1.5rem + env(safe-area-inset-top));">
+            <div class="max-w-md mx-auto">
+                <!-- Top Row -->
+                <div class="flex justify-between items-center mb-4">
                     <div>
-                        <p class="text-emerald-100 text-xs font-medium tracking-wide">คงเหลือสุทธิ (รวมยอดยกมา)</p>
-                        <h2 class="text-4xl font-bold mt-1 num-font tracking-tight" id="net-balance">฿0.00</h2>
+                        <h1 class="text-xl font-bold flex items-center gap-2">
+                            <i data-lucide="wallet" class="w-6 h-6"></i> บัญชีครัวเรือน
+                        </h1>
+                        <p class="text-emerald-100 text-[11px] mt-0.5 flex items-center gap-1.5" id="connection-status">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300 inline-block animate-pulse"></span> กำลังเชื่อมต่อ...
+                        </p>
                     </div>
-                    <button onclick="openBudgetModal()" class="glass-pill text-[11px] font-medium px-3 py-1.5 rounded-full flex items-center gap-1 hover:bg-white/25 transition">
-                        <i data-lucide="target" class="w-3.5 h-3.5"></i> ตั้งงบ
-                    </button>
-                </div>
-
-                <div class="mt-3 relative z-10 flex items-center gap-2">
-                    <div class="glass-pill rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
-                        <i data-lucide="history" class="w-3.5 h-3.5 text-emerald-200"></i>
-                        <span class="text-emerald-100">ยอดยกมา:</span>
-                        <span class="font-bold num-font text-white" id="carried-forward">฿0.00</span>
-                    </div>
-                </div>
-
-                <div id="budget-container" class="mt-4 hidden relative z-10">
-                    <div class="flex justify-between text-[11px] text-emerald-100 mb-1.5">
-                        <span id="budget-label">ใช้ไป 0% ของงบเดือนนี้</span>
-                        <span class="num-font" id="budget-limit-text">งบ ฿0</span>
-                    </div>
-                    <div class="w-full bg-black/20 rounded-full h-2 overflow-hidden">
-                        <div id="budget-bar" class="bg-emerald-300 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportToCSV()" title="ส่งออก Excel (CSV)" class="bg-emerald-700 hover:bg-emerald-800 text-white p-2 rounded-xl border border-emerald-500 transition">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                        </button>
+                        <input type="month" id="month-filter" class="bg-emerald-700 text-white text-xs font-semibold rounded-xl px-3 py-2 border border-emerald-500 focus:outline-none">
                     </div>
                 </div>
-            </section>
 
-            <!-- Income & Expense Bento Grid -->
-            <section class="grid grid-cols-2 gap-3">
-                <div class="bg-white rounded-3xl p-4 bento-shadow border border-slate-100/80">
-                    <div class="flex items-center gap-2 mb-2">
-                        <div class="w-8 h-8 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                <!-- Glass Balance Card -->
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-emerald-100 text-xs">คงเหลือสุทธิ (รวมยอดยกมา)</p>
+                            <h2 class="text-3xl font-bold mt-1 num-font tracking-tight" id="net-balance">฿0.00</h2>
                         </div>
-                        <span class="text-xs font-medium text-slate-500">รายรับเดือนนี้</span>
+                        <button onclick="openBudgetModal()" class="glass-pill text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1 hover:bg-white/25 transition">
+                            <i data-lucide="target" class="w-3.5 h-3.5"></i> ตั้งงบ
+                        </button>
                     </div>
-                    <p class="text-lg font-bold text-slate-900 num-font" id="total-income">฿0.00</p>
-                </div>
-                <div class="bg-white rounded-3xl p-4 bento-shadow border border-slate-100/80">
-                    <div class="flex items-center gap-2 mb-2">
-                        <div class="w-8 h-8 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
-                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-                        </div>
-                        <span class="text-xs font-medium text-slate-500">รายจ่ายเดือนนี้</span>
-                    </div>
-                    <p class="text-lg font-bold text-slate-900 num-font" id="total-expense">฿0.00</p>
-                </div>
-            </section>
 
-            <!-- Category Summary -->
-            <section class="bg-white rounded-3xl p-5 bento-shadow border border-slate-100/80">
-                <div class="flex justify-between items-center mb-3.5">
-                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <!-- Carried Forward Pill -->
+                    <div class="mt-2.5 flex items-center gap-2">
+                        <div class="glass-pill rounded-lg px-2.5 py-1 flex items-center gap-1.5 text-[11px]">
+                            <i data-lucide="history" class="w-3 h-3 text-emerald-200"></i>
+                            <span class="text-emerald-100">ยอดยกมา:</span>
+                            <span class="font-bold num-font text-white" id="carried-forward">฿0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Budget Progress Bar -->
+                    <div id="budget-container" class="mt-3 hidden">
+                        <div class="flex justify-between text-[11px] text-emerald-100 mb-1">
+                            <span id="budget-label">ใช้ไป 0% ของงบเดือนนี้</span>
+                            <span class="num-font" id="budget-limit-text">งบ ฿0</span>
+                        </div>
+                        <div class="w-full bg-black/20 rounded-full h-2 overflow-hidden">
+                            <div id="budget-bar" class="bg-emerald-300 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/20">
+                        <div class="flex items-center gap-2.5">
+                            <div class="bg-emerald-400/20 p-2 rounded-xl">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-200"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-emerald-100">รายรับเดือนนี้</p>
+                                <p class="font-semibold text-sm text-white num-font" id="total-income">฿0.00</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div class="bg-rose-400/20 p-2 rounded-xl">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-200"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-emerald-100">รายจ่ายเดือนนี้</p>
+                                <p class="font-semibold text-sm text-white num-font" id="total-expense">฿0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-md mx-auto px-4 mt-4 space-y-4">
+            
+            <!-- ปุ่มเข้าสู่ระบบบิลประจำ / หนี้สิน (เด่น หาง่าย มองเห็นสถานะทันที) -->
+            <button onclick="openBillsView()" class="w-full bg-white hover:bg-emerald-50/60 active:scale-[0.99] transition rounded-2xl p-4 bento-shadow border border-emerald-100 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm text-slate-800">หนี้สิน / บิลประจำเดือน</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5" id="home-bills-status">กำลังโหลดรายการ...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-bold num-font text-rose-600" id="home-bills-pending">฿0.00</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                </div>
+            </button>
+
+            <!-- Category Breakdown -->
+            <section class="bg-white rounded-2xl p-4 bento-shadow border border-slate-100">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
                         <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i> สัดส่วนรายจ่ายเดือนนี้
                     </h3>
-                    <span class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full" id="tx-count-badge">0 รายการ</span>
+                    <span class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full" id="tx-count-badge">0 รายการ</span>
                 </div>
-                <div id="category-summary" class="space-y-3 text-xs">
-                    <p class="text-slate-400 text-center py-3">ยังไม่มีข้อมูลรายจ่ายในเดือนนี้</p>
+                <div id="category-summary" class="space-y-2.5 text-xs">
+                    <p class="text-slate-400 text-center py-2">ยังไม่มีข้อมูลรายจ่ายในเดือนนี้</p>
                 </div>
             </section>
 
             <!-- Transaction History -->
-            <section class="space-y-3 pt-1">
+            <section class="space-y-2.5">
                 <div class="flex justify-between items-center px-1">
-                    <h3 class="text-sm font-bold text-slate-800">ประวัติรายการ</h3>
+                    <h3 class="text-sm font-bold text-slate-700">ประวัติรายการ</h3>
                     <div class="flex gap-1.5">
-                        <select id="recorder-filter" class="text-[11px] font-medium bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-600 focus:outline-none shadow-xs">
+                        <select id="recorder-filter" class="text-[11px] font-medium bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-600 focus:outline-none">
                             <option value="all">ทุกคน</option>
                             <option value="จรูญ">จรูญ</option>
                             <option value="ภรรยา">ภรรยา</option>
                             <option value="ลูก">ลูก</option>
                         </select>
-                        <select id="type-filter" class="text-[11px] font-medium bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-600 focus:outline-none shadow-xs">
+                        <select id="type-filter" class="text-[11px] font-medium bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-600 focus:outline-none">
                             <option value="all">ทั้งหมด</option>
                             <option value="expense">รายจ่าย</option>
                             <option value="income">รายรับ</option>
@@ -173,76 +182,64 @@
                 </div>
 
                 <div class="relative">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
                     <input type="text" id="search-input" placeholder="ค้นหาหมวดหมู่ หรือรายละเอียด..." 
-                        class="w-full text-xs bg-white border border-slate-200/80 rounded-2xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bento-shadow">
+                        class="w-full text-xs bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-500">
                 </div>
                 
                 <div id="transaction-list" class="space-y-2.5"></div>
             </section>
-        </div>
+        </main>
 
-        <!-- ==================== TAB 2: บิล / หนี้สินประจำเดือน ==================== -->
-        <div id="tab-bills" class="space-y-4 hidden">
-            <!-- Bills Summary Card -->
-            <section class="bills-gradient rounded-[28px] p-5 text-white shadow-xl shadow-slate-900/15 relative overflow-hidden">
-                <div class="flex justify-between items-start relative z-10">
-                    <div>
-                        <p class="text-slate-300 text-xs font-medium">ยอดค้างชำระเดือนนี้</p>
-                        <h2 class="text-3xl font-bold mt-1 num-font text-rose-300" id="bills-pending-total">฿0.00</h2>
-                    </div>
-                    <button onclick="openBillModal()" class="glass-pill text-[11px] font-medium px-3 py-1.5 rounded-full flex items-center gap-1 hover:bg-white/25 transition">
+        <!-- Floating Action Button (+) -->
+        <button onclick="openAddModal()" class="fixed right-6 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white w-14 h-14 rounded-full shadow-lg shadow-emerald-600/30 flex items-center justify-center transition-all z-20" style="bottom: calc(1.5rem + env(safe-area-inset-bottom));">
+            <i data-lucide="plus" class="w-7 h-7"></i>
+        </button>
+    </div>
+
+    <!-- ==================== VIEW 2: หน้าจัดการหนี้สิน / บิลประจำเดือน ==================== -->
+    <div id="view-bills" class="hidden">
+        <!-- Green Header for Bills View -->
+        <header class="bg-emerald-600 text-white pt-6 pb-6 px-5 rounded-b-[32px] shadow-md sticky top-0 z-10" style="padding-top: calc(1.5rem + env(safe-area-inset-top));">
+            <div class="max-w-md mx-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <button onclick="closeBillsView()" class="flex items-center gap-1.5 text-emerald-50 hover:text-white text-sm font-medium bg-emerald-700/60 px-3 py-1.5 rounded-xl transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> ย้อนกลับ
+                    </button>
+                    <button onclick="openBillModal()" class="glass-pill text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1 hover:bg-white/25 transition">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มบัญชี
                     </button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/15 relative z-10 text-xs">
-                    <div>
-                        <p class="text-slate-400">ยอดรวมบิลทั้งหมด</p>
-                        <p class="font-bold text-sm num-font text-white mt-0.5" id="bills-grand-total">฿0.00</p>
-                    </div>
-                    <div>
-                        <p class="text-slate-400">ชำระแล้ว</p>
-                        <p class="font-bold text-sm num-font text-emerald-300 mt-0.5" id="bills-paid-total">฿0.00</p>
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                    <p class="text-emerald-100 text-xs">ยอดค้างชำระเดือนนี้</p>
+                    <h2 class="text-3xl font-bold mt-1 num-font text-white" id="bills-pending-total">฿0.00</h2>
+                    <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-white/20 text-xs">
+                        <div>
+                            <p class="text-emerald-100">ยอดรวมบิลทั้งหมด</p>
+                            <p class="font-bold text-sm num-font text-white mt-0.5" id="bills-grand-total">฿0.00</p>
+                        </div>
+                        <div>
+                            <p class="text-emerald-100">ชำระแล้ว</p>
+                            <p class="font-bold text-sm num-font text-emerald-200 mt-0.5" id="bills-paid-total">฿0.00</p>
+                        </div>
                     </div>
                 </div>
-            </section>
+            </div>
+        </header>
 
-            <!-- Bills Progress Header -->
+        <main class="max-w-md mx-auto px-4 mt-4 space-y-3">
             <div class="flex justify-between items-center px-1">
-                <h3 class="text-sm font-bold text-slate-800">รายการที่ต้องชำระ</h3>
+                <h3 class="text-sm font-bold text-slate-700">รายการหนี้สิน / บิลประจำ</h3>
                 <span class="text-[11px] font-medium text-slate-500" id="bills-count-label">0 / 0 รายการ</span>
             </div>
-
-            <!-- Bills List Container -->
             <div id="bills-list" class="space-y-2.5"></div>
-        </div>
-    </main>
-
-    <!-- Bottom Tab Navigation Bar -->
-    <nav class="fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur-xl border-t border-slate-200/70 z-20 px-4 pt-2" style="padding-bottom: calc(0.6rem + env(safe-area-inset-bottom));">
-        <div class="max-w-md mx-auto flex items-center justify-around">
-            <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-emerald-600 px-4 py-1 rounded-2xl transition">
-                <i data-lucide="wallet" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">ภาพรวมบัญชี</span>
-            </button>
-
-            <!-- Center FAB Button -->
-            <button onclick="openAddModal()" class="-mt-7 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white w-14 h-14 rounded-full shadow-lg shadow-emerald-600/30 flex items-center justify-center transition-all border-4 border-[#f4f7f6]">
-                <i data-lucide="plus" class="w-6 h-6"></i>
-            </button>
-
-            <button onclick="switchTab('bills')" id="nav-bills" class="flex flex-col items-center gap-1 text-slate-400 px-4 py-1 rounded-2xl transition">
-                <i data-lucide="calendar-check" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">หนี้สิน/บิล</span>
-            </button>
-        </div>
-    </nav>
+        </main>
+    </div>
 
     <!-- ==================== MODAL: Add/Edit Transaction ==================== -->
     <div id="tx-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden flex items-end sm:items-center justify-center">
-        <div class="bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-6 shadow-2xl animate-sheet" style="padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));">
-            <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-sheet" style="padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-bold text-slate-900" id="modal-title">บันทึกรายการใหม่</h3>
                 <button onclick="closeTxModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
@@ -251,41 +248,41 @@
             </div>
             <form id="transaction-form" class="space-y-4">
                 <input type="hidden" id="edit-id" value="">
-                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
-                    <button type="button" id="btn-expense" onclick="setTransactionType('expense')" class="py-2.5 rounded-xl text-sm font-semibold bg-rose-500 text-white shadow-sm transition">รายจ่าย (-)</button>
-                    <button type="button" id="btn-income" onclick="setTransactionType('income')" class="py-2.5 rounded-xl text-sm font-semibold text-slate-600 transition">รายรับ (+)</button>
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" id="btn-expense" onclick="setTransactionType('expense')" class="py-2 rounded-lg text-sm font-semibold bg-rose-500 text-white shadow-xs transition">รายจ่าย (-)</button>
+                    <button type="button" id="btn-income" onclick="setTransactionType('income')" class="py-2 rounded-lg text-sm font-semibold text-slate-600 transition">รายรับ (+)</button>
                 </div>
                 <input type="hidden" id="tx-type" value="expense">
                 <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนเงิน (บาท)</label>
                     <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="0.00" 
-                        class="w-full text-3xl font-bold text-slate-900 num-font bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 focus:outline-none focus:border-emerald-500">
+                        class="w-full text-2xl font-bold text-slate-900 num-font bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-slate-500 mb-1">หมวดหมู่</label>
-                        <select id="tx-category" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 focus:outline-none"></select>
+                        <select id="tx-category" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-500 mb-1">วันที่</label>
-                        <input type="date" id="tx-date" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 focus:outline-none">
+                        <input type="date" id="tx-date" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1">ผู้บันทึก</label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="selectRecorder('จรูญ')" class="rec-btn py-2.5 text-xs font-semibold rounded-2xl border transition">จรูญ</button>
-                        <button type="button" onclick="selectRecorder('ภรรยา')" class="rec-btn py-2.5 text-xs font-semibold rounded-2xl border transition">ภรรยา</button>
-                        <button type="button" onclick="selectRecorder('ลูก')" class="rec-btn py-2.5 text-xs font-semibold rounded-2xl border transition">ลูก</button>
+                        <button type="button" onclick="selectRecorder('จรูญ')" class="rec-btn py-2 text-xs font-semibold rounded-xl border transition">จรูญ</button>
+                        <button type="button" onclick="selectRecorder('ภรรยา')" class="rec-btn py-2 text-xs font-semibold rounded-xl border transition">ภรรยา</button>
+                        <button type="button" onclick="selectRecorder('ลูก')" class="rec-btn py-2 text-xs font-semibold rounded-xl border transition">ลูก</button>
                     </div>
                     <input type="hidden" id="tx-recorder" value="จรูญ">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1">รายละเอียดเพิ่มเติม</label>
                     <input type="text" id="tx-note" placeholder="เช่น ซื้อกับข้าว, ชาร์จไฟรถ, ค่าปุ๋ย..." 
-                        class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 focus:outline-none">
+                        class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none">
                 </div>
-                <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 rounded-2xl shadow-lg transition flex justify-center items-center gap-2">
+                <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl shadow-md transition flex justify-center items-center gap-2">
                     <i data-lucide="check" class="w-5 h-5"></i> บันทึกข้อมูล
                 </button>
             </form>
@@ -294,7 +291,7 @@
 
     <!-- ==================== MODAL: Pay Bill (1-Click Sync) ==================== -->
     <div id="pay-bill-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-[32px] p-6 shadow-2xl">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-3">
                 <h3 class="text-base font-bold text-slate-900" id="pay-bill-title">ยืนยันการชำระบิล</h3>
                 <button onclick="closePayBillModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
@@ -306,14 +303,14 @@
             <div class="space-y-3 mb-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1">ยอดชำระจริง (บาท)</label>
-                    <input type="number" step="0.01" id="pay-bill-amount" class="w-full text-2xl font-bold text-slate-900 num-font bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 focus:outline-none focus:border-emerald-500">
+                    <input type="number" step="0.01" id="pay-bill-amount" class="w-full text-2xl font-bold text-slate-900 num-font bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1">วันที่ชำระ</label>
-                    <input type="date" id="pay-bill-date" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 focus:outline-none">
+                    <input type="date" id="pay-bill-date" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none">
                 </div>
             </div>
-            <button onclick="confirmPayBill()" id="btn-confirm-pay" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-2xl transition shadow-md">
+            <button onclick="confirmPayBill()" id="btn-confirm-pay" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl transition shadow-md">
                 ยืนยันชำระแล้ว + ลงบัญชี
             </button>
         </div>
@@ -321,7 +318,7 @@
 
     <!-- ==================== MODAL: Add/Edit Recurring Bill ==================== -->
     <div id="bill-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-[32px] p-6 shadow-2xl">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-3">
                 <h3 class="text-base font-bold text-slate-900" id="bill-modal-title">เพิ่มบัญชีหนี้สิน/บิลประจำ</h3>
                 <button onclick="closeBillModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
@@ -332,17 +329,17 @@
                 <input type="hidden" id="bill-edit-id" value="">
                 <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1">ชื่อรายการหนี้สิน/บิล</label>
-                    <input type="text" id="bill-name" required placeholder="เช่น ค่างวดรถ, ค่าเน็ตบ้าน" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 focus:outline-none">
+                    <input type="text" id="bill-name" required placeholder="เช่น ค่างวดรถ, ค่าเน็ตบ้าน" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1">ยอดตั้งต้นต่อเดือน (บาท)</label>
-                    <input type="number" step="0.01" id="bill-default-amount" required value="0" class="w-full text-lg font-bold num-font bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 focus:outline-none">
+                    <input type="number" step="0.01" id="bill-default-amount" required value="0" class="w-full text-lg font-bold num-font bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1">ผูกหมวดหมู่ในบัญชีครัวเรือน</label>
-                    <select id="bill-category" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 focus:outline-none"></select>
+                    <select id="bill-category" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 focus:outline-none"></select>
                 </div>
-                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-2xl transition mt-2">
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl transition mt-2">
                     บันทึกบัญชี
                 </button>
             </form>
@@ -351,7 +348,7 @@
 
     <!-- ==================== MODAL: Monthly Budget ==================== -->
     <div id="budget-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-[32px] p-6 shadow-2xl">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-3">
                 <h3 class="text-base font-bold text-slate-900">ตั้งงบรายจ่ายต่อเดือน</h3>
                 <button onclick="closeBudgetModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
@@ -359,8 +356,8 @@
                 </button>
             </div>
             <p class="text-xs text-slate-500 mb-4">กำหนดวงเงินรายจ่ายสูงสุดต่อเดือน (ใส่ 0 หากต้องการปิด)</p>
-            <input type="number" id="budget-input" placeholder="เช่น 40000" class="w-full text-2xl font-bold num-font bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 mb-4 focus:outline-none">
-            <button onclick="saveBudget()" class="w-full bg-slate-900 text-white font-semibold py-3.5 rounded-2xl transition">บันทึกงบประมาณ</button>
+            <input type="number" id="budget-input" placeholder="เช่น 40000" class="w-full text-2xl font-bold num-font bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 mb-4 focus:outline-none">
+            <button onclick="saveBudget()" class="w-full bg-emerald-600 text-white font-semibold py-3.5 rounded-xl transition">บันทึกงบประมาณ</button>
         </div>
     </div>
 
@@ -384,30 +381,22 @@
         let allTransactions = [];
         let carriedForwardBalance = 0;
         let recurringBills = [];
-        let billPaymentsMap = {}; // { bill_id: paymentRecord }
+        let billPaymentsMap = {};
 
         function refreshIcons() {
             if (window.lucide) try { window.lucide.createIcons(); } catch (e) {}
         }
 
-        function switchTab(tab) {
-            const homeEl = document.getElementById('tab-home');
-            const billsEl = document.getElementById('tab-bills');
-            const navHome = document.getElementById('nav-home');
-            const navBills = document.getElementById('nav-bills');
+        function openBillsView() {
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-bills').classList.remove('hidden');
+            window.scrollTo({ top: 0 });
+        }
 
-            if (tab === 'home') {
-                homeEl.classList.remove('hidden');
-                billsEl.classList.add('hidden');
-                navHome.className = 'flex flex-col items-center gap-1 text-emerald-600 px-4 py-1 rounded-2xl transition';
-                navBills.className = 'flex flex-col items-center gap-1 text-slate-400 px-4 py-1 rounded-2xl transition';
-            } else {
-                homeEl.classList.add('hidden');
-                billsEl.classList.remove('hidden');
-                navBills.className = 'flex flex-col items-center gap-1 text-emerald-600 px-4 py-1 rounded-2xl transition';
-                navHome.className = 'flex flex-col items-center gap-1 text-slate-400 px-4 py-1 rounded-2xl transition';
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        function closeBillsView() {
+            document.getElementById('view-bills').classList.add('hidden');
+            document.getElementById('view-home').classList.remove('hidden');
+            window.scrollTo({ top: 0 });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -434,12 +423,9 @@
             loadAllData();
         });
 
-        // ==========================================
-        // 2. LOAD ALL DATA (Transactions + Bills)
-        // ==========================================
         async function loadAllData() {
             const statusEl = document.getElementById('connection-status');
-            statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> กำลังซิงก์ข้อมูล...';
+            statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-300 inline-block animate-pulse"></span> กำลังซิงก์ข้อมูล...';
 
             const monthVal = document.getElementById('month-filter').value;
             const [year, month] = monthVal.split('-');
@@ -470,18 +456,15 @@
                 billPaymentsMap = {};
                 (paymentsRes.data || []).forEach(p => { billPaymentsMap[p.bill_id] = p; });
 
-                statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ซิงก์ออนไลน์เรียบร้อย';
+                statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span> ซิงก์ออนไลน์เรียบร้อย';
                 renderHomeUI();
                 renderBillsUI();
             } catch (err) {
                 console.error(err);
-                statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> ผิดพลาด: ${err.message}`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 inline-block"></span> ผิดพลาด: ${err.message}`;
             }
         }
 
-        // ==========================================
-        // 3. RENDER HOME TAB
-        // ==========================================
         function renderHomeUI() {
             const typeFilter = document.getElementById('type-filter').value;
             const recorderFilter = document.getElementById('recorder-filter').value;
@@ -516,26 +499,26 @@
 
             const listEl = document.getElementById('transaction-list');
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-slate-400 text-xs bento-shadow border border-slate-100">ไม่พบรายการบันทึกในเดือนนี้</div>`;
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-xs bento-shadow border border-slate-100">ไม่พบรายการบันทึกในเดือนนี้</div>`;
                 return;
             }
 
             listEl.innerHTML = filtered.map(tx => {
                 const isInc = tx.type === 'income';
-                const badge = isInc ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600';
-                const amtCls = isInc ? 'text-emerald-600' : 'text-slate-900';
+                const badge = isInc ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+                const amtCls = isInc ? 'text-emerald-600' : 'text-rose-600';
                 const d = new Date(tx.transaction_date + 'T00:00:00');
                 return `
-                <div class="bg-white p-3.5 rounded-3xl bento-shadow border border-slate-100/80 flex justify-between items-center gap-2">
+                <div class="bg-white p-3.5 rounded-2xl bento-shadow border border-slate-100 flex justify-between items-center gap-2">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl ${badge} flex flex-col items-center justify-center shrink-0 leading-none">
-                            <span class="text-sm font-bold num-font">${d.getDate()}</span>
-                            <span class="text-[10px] font-medium mt-0.5">${d.toLocaleDateString('th-TH', { month: 'short' })}</span>
+                        <div class="w-10 h-10 rounded-xl ${badge} flex flex-col items-center justify-center shrink-0 leading-none">
+                            <span class="text-xs font-bold num-font">${d.getDate()}</span>
+                            <span class="text-[9px] font-medium mt-0.5">${d.toLocaleDateString('th-TH', { month: 'short' })}</span>
                         </div>
                         <div class="min-w-0">
                             <p class="font-semibold text-sm text-slate-800 truncate">${tx.category}</p>
                             <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
-                                <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium shrink-0">${tx.recorded_by}</span>
+                                <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md font-medium shrink-0">${tx.recorded_by}</span>
                                 ${tx.note ? `<span class="truncate">${tx.note}</span>` : ''}
                             </div>
                         </div>
@@ -563,10 +546,10 @@
                 <div>
                     <div class="flex justify-between mb-1">
                         <span class="text-slate-600 font-medium">${cat}</span>
-                        <span class="text-slate-900 font-semibold num-font">${formatCurrency(amt)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+                        <span class="text-slate-800 font-semibold num-font">${formatCurrency(amt)} (${pct}%)</span>
                     </div>
-                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                        <div class="bg-emerald-500 h-2 rounded-full" style="width: ${pct}%"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-1.5">
+                        <div class="bg-emerald-500 h-1.5 rounded-full" style="width: ${pct}%"></div>
                     </div>
                 </div>`;
             }).join('');
@@ -585,19 +568,18 @@
             bar.className = rawPct >= 100 ? 'bg-rose-400 h-2 rounded-full' : (rawPct >= 80 ? 'bg-amber-300 h-2 rounded-full' : 'bg-emerald-300 h-2 rounded-full');
         }
 
-        // ==========================================
-        // 4. RENDER & MANAGE BILLS TAB
-        // ==========================================
         function renderBillsUI() {
             const listEl = document.getElementById('bills-list');
             let grandTotal = 0, paidTotal = 0, pendingTotal = 0, paidCount = 0;
 
             if (recurringBills.length === 0) {
-                listEl.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-slate-400 text-xs bento-shadow">ยังไม่มีรายการบิลประจำ กด "+ เพิ่มบัญชี" ด้านบนเพื่อเริ่มต้น</div>`;
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-xs bento-shadow">ยังไม่มีรายการบิลประจำ กด "+ เพิ่มบัญชี" ด้านบนเพื่อเริ่มต้น</div>`;
                 document.getElementById('bills-grand-total').textContent = '฿0.00';
                 document.getElementById('bills-paid-total').textContent = '฿0.00';
                 document.getElementById('bills-pending-total').textContent = '฿0.00';
                 document.getElementById('bills-count-label').textContent = '0 / 0 รายการ';
+                document.getElementById('home-bills-status').textContent = 'ยังไม่มีรายการประจำ';
+                document.getElementById('home-bills-pending').textContent = '';
                 return;
             }
 
@@ -611,10 +593,10 @@
                 else pendingTotal += amt;
 
                 return `
-                <div class="bg-white p-4 rounded-3xl bento-shadow border ${isPaid ? 'border-emerald-100 bg-emerald-50/30' : 'border-slate-100'} flex justify-between items-center gap-3">
+                <div class="bg-white p-4 rounded-2xl bento-shadow border ${isPaid ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100'} flex justify-between items-center gap-3">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
-                            <p class="font-bold text-sm text-slate-900 truncate">${bill.name}</p>
+                            <p class="font-bold text-sm text-slate-800 truncate">${bill.name}</p>
                             ${isPaid 
                                 ? `<span class="text-[10px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full shrink-0">ชำระแล้ว</span>` 
                                 : `<span class="text-[10px] font-semibold bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full shrink-0">ยังไม่ชำระ</span>`}
@@ -626,7 +608,7 @@
                     <div class="flex flex-col items-end gap-2 shrink-0">
                         ${isPaid 
                             ? `<button onclick="unpayBill('${bill.id}')" class="text-[11px] font-medium text-slate-500 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 px-3 py-1.5 rounded-xl transition">ยกเลิกจ่าย</button>`
-                            : `<button onclick="openPayBillModal('${bill.id}')" class="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl shadow-sm transition">จ่าย</button>`}
+                            : `<button onclick="openPayBillModal('${bill.id}')" class="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl shadow-xs transition">จ่าย</button>`}
                         <div class="flex items-center gap-1">
                             <button onclick="openEditBillModal('${bill.id}')" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                             <button onclick="deleteBill('${bill.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -635,10 +617,24 @@
                 </div>`;
             }).join('');
 
+            const pendingCount = recurringBills.length - paidCount;
             document.getElementById('bills-grand-total').textContent = formatCurrency(grandTotal);
             document.getElementById('bills-paid-total').textContent = formatCurrency(paidTotal);
             document.getElementById('bills-pending-total').textContent = formatCurrency(pendingTotal);
             document.getElementById('bills-count-label').textContent = `ชำระแล้ว ${paidCount} / ${recurringBills.length} รายการ`;
+
+            // อัปเดตสถานะบนปุ่มหน้าหลัก
+            const homeStatus = document.getElementById('home-bills-status');
+            const homePending = document.getElementById('home-bills-pending');
+            if (pendingCount === 0) {
+                homeStatus.textContent = `ชำระครบทั้ง ${recurringBills.length} รายการแล้ว`;
+                homePending.textContent = 'ครบแล้ว ✓';
+                homePending.className = 'text-xs font-bold text-emerald-600';
+            } else {
+                homeStatus.textContent = `ค้างชำระ ${pendingCount} จาก ${recurringBills.length} รายการ`;
+                homePending.textContent = formatCurrency(pendingTotal);
+                homePending.className = 'text-xs font-bold num-font text-rose-600';
+            }
             refreshIcons();
         }
 
@@ -668,7 +664,6 @@
             btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
 
             try {
-                // 1. บันทึกลงตารางรายจ่าย household_transactions
                 const { data: txData, error: txErr } = await supabaseClient
                     .from('household_transactions')
                     .insert([{
@@ -683,7 +678,6 @@
                     .single();
                 if (txErr) throw txErr;
 
-                // 2. อัปเดตสถานะใน bill_payments (upsert)
                 const { error: payErr } = await supabaseClient
                     .from('bill_payments')
                     .upsert({
@@ -709,16 +703,13 @@
             if (!confirm('ต้องการยกเลิกสถานะ "ชำระแล้ว" และลบรายการจ่ายนี้ออกจากบัญชีครัวเรือนใช่หรือไม่?')) return;
             const payment = billPaymentsMap[billId];
             if (!payment) return;
-
             try {
                 if (payment.transaction_id) {
                     await supabaseClient.from('household_transactions').delete().eq('id', payment.transaction_id);
                 }
                 await supabaseClient.from('bill_payments').delete().eq('id', payment.id);
                 loadAllData();
-            } catch (err) {
-                alert('ยกเลิกไม่สำเร็จ: ' + err.message);
-            }
+            } catch (err) { alert('ยกเลิกไม่สำเร็จ: ' + err.message); }
         }
 
         function openBillModal() {
@@ -748,13 +739,9 @@
                 default_amount: parseFloat(document.getElementById('bill-default-amount').value) || 0,
                 category: document.getElementById('bill-category').value
             };
-
-            let res;
-            if (editId) {
-                res = await supabaseClient.from('recurring_bills').update(payload).eq('id', editId);
-            } else {
-                res = await supabaseClient.from('recurring_bills').insert([payload]);
-            }
+            const res = editId
+                ? await supabaseClient.from('recurring_bills').update(payload).eq('id', editId)
+                : await supabaseClient.from('recurring_bills').insert([payload]);
             if (res.error) { alert('บันทึกไม่สำเร็จ: ' + res.error.message); return; }
             closeBillModal();
             loadAllData();
@@ -767,9 +754,6 @@
             loadAllData();
         }
 
-        // ==========================================
-        // 5. TRANSACTION CRUD & HELPERS
-        // ==========================================
         async function handleTxSubmit(e) {
             e.preventDefault();
             const btn = document.getElementById('submit-btn');
@@ -841,8 +825,8 @@
         }
         function setTransactionType(type) {
             document.getElementById('tx-type').value = type;
-            document.getElementById('btn-expense').className = type === 'expense' ? 'py-2.5 rounded-xl text-sm font-semibold bg-rose-500 text-white shadow-sm transition' : 'py-2.5 rounded-xl text-sm font-semibold text-slate-600 transition';
-            document.getElementById('btn-income').className = type === 'income' ? 'py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white shadow-sm transition' : 'py-2.5 rounded-xl text-sm font-semibold text-slate-600 transition';
+            document.getElementById('btn-expense').className = type === 'expense' ? 'py-2 rounded-lg text-sm font-semibold bg-rose-500 text-white shadow-xs transition' : 'py-2 rounded-lg text-sm font-semibold text-slate-600 transition';
+            document.getElementById('btn-income').className = type === 'income' ? 'py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-xs transition' : 'py-2 rounded-lg text-sm font-semibold text-slate-600 transition';
             document.getElementById('tx-category').innerHTML = CATEGORIES[type].map(c => `<option value="${c}">${c}</option>`).join('');
         }
         function selectRecorder(name) {
@@ -850,8 +834,8 @@
             localStorage.setItem('last_recorder', name);
             document.querySelectorAll('.rec-btn').forEach(b => {
                 b.className = b.textContent === name
-                    ? 'rec-btn py-2.5 text-xs font-semibold rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition'
-                    : 'rec-btn py-2.5 text-xs font-medium rounded-2xl border border-slate-200 bg-slate-50 text-slate-600 transition';
+                    ? 'rec-btn py-2 text-xs font-semibold rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition'
+                    : 'rec-btn py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition';
             });
         }
         function exportToCSV() {
